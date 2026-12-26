@@ -94,15 +94,15 @@ pipeline {
         stage('9. Nexus Push') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'nexus-creds', usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {
-                sh '''
+                    sh '''
                     	echo "$NEXUS_PASS" | docker login 34.227.29.103:8082 -u "$NEXUS_USER" --password-stdin
                     	docker push 34.227.29.103:8082/blog-backend:v${BUILD_NUMBER}-$(git rev-parse --short HEAD)
                     	docker push 34.227.29.103:8082/blog-frontend:v${BUILD_NUMBER}-$(git rev-parse --short HEAD)
                     	docker logout 34.227.29.103:8082
             	'''
-        	}	
-    	    }
-	}
+                }
+            }
+        }
         stage('10. EKS Deployment') {
             steps {
                 withAWS(credentials: 'aws-eks-creds', region: "${AWS_REGION}") {
@@ -143,3 +143,4 @@ pipeline {
         }
     }
 }
+
