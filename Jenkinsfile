@@ -105,23 +105,21 @@ pipeline {
         }
         stage('10. EKS Deployment') {
             steps {
-                withAWS(credentials: 'aws-eks-creds', region: "${AWS_REGION}") {
-                    sh """
-                        aws eks update-kubeconfig --region ${AWS_REGION} --name ${EKS_CLUSTER}
-                        sed -i 's|image: .*blog-backend:.*|image: ${BACKEND_IMAGE}|g' k8s/backend.yaml
-                        sed -i 's|image: .*blog-frontend:.*|image: ${FRONTEND_IMAGE}|g' k8s/frontend.yaml
-                        kubectl apply -f k8s/namespace.yaml
-                        kubectl apply -f k8s/configmap.yaml
-                        kubectl apply -f k8s/mysql-init-configmap.yaml
-                        kubectl apply -f k8s/mysql.yaml
-                        kubectl apply -f k8s/network-policy.yaml
-                        kubectl rollout status statefulset/mysql -n ${NAMESPACE} --timeout=180s
-                        kubectl apply -f k8s/backend.yaml
-                        kubectl apply -f k8s/frontend.yaml
-                        kubectl rollout status deployment/backend -n ${NAMESPACE} --timeout=180s
-                        kubectl rollout status deployment/frontend -n ${NAMESPACE} --timeout=180s
-                    """
-                }
+                sh """
+            aws eks update-kubeconfig --region ${AWS_REGION} --name ${EKS_CLUSTER}
+            sed -i 's|image: .*blog-backend:.*|image: ${BACKEND_IMAGE}|g' k8s/backend.yaml
+            sed -i 's|image: .*blog-frontend:.*|image: ${FRONTEND_IMAGE}|g' k8s/frontend.yaml
+            kubectl apply -f k8s/namespace.yaml
+            kubectl apply -f k8s/configmap.yaml
+            kubectl apply -f k8s/mysql-init-configmap.yaml
+            kubectl apply -f k8s/mysql.yaml
+            kubectl apply -f k8s/network-policy.yaml
+            kubectl rollout status statefulset/mysql -n ${NAMESPACE} --timeout=180s
+            kubectl apply -f k8s/backend.yaml
+            kubectl apply -f k8s/frontend.yaml
+            kubectl rollout status deployment/backend -n ${NAMESPACE} --timeout=180s
+            kubectl rollout status deployment/frontend -n ${NAMESPACE} --timeout=180s
+        """
             }
         }
 
