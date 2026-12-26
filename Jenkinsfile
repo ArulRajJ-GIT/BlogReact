@@ -111,7 +111,6 @@ pipeline {
             sed -i 's|image: .*blog-frontend:.*|image: ${FRONTEND_IMAGE}|g' k8s/frontend.yaml
             kubectl apply -f k8s/namespace.yaml
             kubectl apply -f k8s/configmap.yaml
-            kubectl apply -f k8s/mysql-init-configmap.yaml
             kubectl apply -f k8s/mysql.yaml
             kubectl apply -f k8s/network-policy.yaml
             kubectl rollout status statefulset/mysql -n ${NAMESPACE} --timeout=180s
